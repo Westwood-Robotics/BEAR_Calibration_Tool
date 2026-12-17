@@ -17,6 +17,50 @@ Before running it, compare the file's SHA-256 value with the value published thr
 
 The installer lets you select the installation directory and separately choose whether to create `BEAR Calibration` shortcuts on the Windows Start Menu and desktop. Read and accept the displayed EULA and safety information before use. If the application is running when uninstall starts, the uninstaller asks before requesting a normal close and does not remove files until the process has exited.
 
+## F4 actuator firmware · Gen2.4
+
+[Browse firmware files](firmware/) · [Previous versions](firmware/previous_versions/)
+
+Gen2.4 applies to the STM32F4 actuators listed below. The Windows calibration
+tool has its own version number. GB01 uses separate G4 firmware.
+
+Match the actuator model, hardware ID and driver revision before choosing a
+`.hex` file. The PING reply reports the hardware ID, driver revision and firmware
+build date. Each row below identifies one firmware image.
+
+| Actuator | Hardware ID | Driver | Reduction ratio |
+|---|---|---|---|
+| KB02 | `0x03` | `0x03` | 9:1 |
+| KBMB01 / KBMB02 | `0x05` | `0x03` | 20:1 |
+| PB02 / PB02P | `0x0A` | `0x03` | 6:1 |
+| TB01 | `0x0B` | `0x03` | 14:1 |
+| CB01 | `0x24` | `0x06` | 7.778:1 |
+
+### Upgrading from Gen2.3
+
+Gen2.4 lets a restarting actuator rejoin an active RS485 bus while the host
+continues polling. It also preserves new goals written immediately after a
+mode change or enable command.
+
+- **Before flashing**, record the actuator settings, including the motor ID,
+  baud rate, limits and offsets. Preserve both the configuration and calibration
+  Flash sectors. A full chip erase removes both.
+- **After upgrading**, check the compensation settings. When upgrading from
+  Gen2.3, torque and friction compensation default to off and AFC defaults to on.
+  Valid torque calibration alone no longer enables torque compensation.
+  Set and save the options you want to use. If the actuator still uses the
+  older piecewise-linear friction model, recalibrate friction before enabling it.
+- **On the next configuration save**, Gen2.4 converts valid legacy settings
+  to the new format. It preserves the motor ID, baud rate, limits and offsets.
+  Booting alone leaves the stored configuration unchanged. Setting the current
+  position or finding a multi-turn offset can also trigger a save.
+
+> [!WARNING]
+> After that save, rolling back to Gen2.3 resets the configuration to defaults,
+> including the motor ID and baud rate. Keep a backup for restoration.
+> The actuator stores only one configuration copy. Loss of power during an
+> erase or write can corrupt it.
+
 ## Calibration data behavior
 
 Version 3.5 improves calibration accuracy, compensation calibration reliability,
@@ -80,6 +124,41 @@ BEAR Calibration Tool 是 Westwood Robotics Corporation 面向受支持 BEAR 驱
 当前 Windows x64 安装包名称和校验值见[官方 GitHub Releases 页面](https://github.com/Westwood-Robotics/BEAR_Calibration_Tool/releases)。
 
 安装程序允许选择安装位置，并分别询问是否在 Windows 开始菜单和桌面创建名为`BEAR Calibration` 的快捷方式。使用前必须阅读并接受安装程序显示的 EULA 和安全说明。如果卸载时程序仍在运行，卸载程序会先询问是否关闭，并在确认进程已经退出后才删除文件。
+
+## F4 驱动器固件 · Gen2.4
+
+[查看固件文件](firmware/) · [历史版本](firmware/previous_versions/)
+
+Gen2.4 适用于下表中的 STM32F4 驱动器。Windows 校准工具使用独立的版本号。
+GB01 使用 G4 固件，不在本次更新范围内。
+
+选择 `.hex` 文件前，请核对产品型号、硬件编号和驱动板版本。PING 返回的版本信息包含
+硬件编号、驱动板版本和固件编译日期。下表每行对应一个固件文件。
+
+| 产品型号 | 硬件编号 | 驱动板版本 | 减速比 |
+|---|---|---|---|
+| KB02 | `0x03` | `0x03` | 9:1 |
+| KBMB01 / KBMB02 | `0x05` | `0x03` | 20:1 |
+| PB02 / PB02P | `0x0A` | `0x03` | 6:1 |
+| TB01 | `0x0B` | `0x03` | 14:1 |
+| CB01 | `0x24` | `0x06` | 7.778:1 |
+
+### 从 Gen2.3 升级
+
+Gen2.4 允许驱动器在上位机持续轮询 RS485 总线时重启并恢复通信。
+切换控制模式或使能后紧接着写入的新目标值也会保留。
+
+- **烧录前**，请备份电机 ID、波特率、限位、偏移量等配置。烧录时请保留配置和校准数据所在的
+  Flash 扇区。整片擦除会清空两者。
+- **升级后**，请检查补偿开关。从 Gen2.3 升级后，扭矩补偿和摩擦补偿默认关闭，AFC 默认开启。
+  即使已有有效的扭矩校准数据，也需要手动开启扭矩补偿。请按需设置并保存。
+  如果驱动器仍使用旧版分段线性摩擦模型，请在开启摩擦补偿前重新做摩擦校准。
+- **下次保存配置时**，Gen2.4 会将有效的旧版配置转换为新格式，保留电机 ID、波特率、
+  限位和偏移量。仅上电启动不会改写配置。设置当前位置或查找多圈偏移量也可能触发自动保存。
+
+> [!WARNING]
+> 保存为新格式后，回退到 Gen2.3 会使配置恢复默认值，包括电机 ID 和波特率。请保留备份以便恢复。
+> 驱动器只存储一份配置，擦写过程中断电可能损坏配置。
 
 ## 校准数据处理方式
 
